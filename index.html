@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ComputeHub - by Jireh Chris Mangana</title>
+<style>
+  :root{
+    --bg:#241e34;
+    --panel:#322a4a;
+    --card:#3f335a;
+    --accent1:#8e57ff;
+    --accent2:#5b2be0;
+    --muted:#cfc7ee;
+    --glass: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg, #201a30 0%, #251d36 100%);
+    color:var(--muted);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding-bottom:60px;
+  }
+
+  header{
+    background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.18));
+    padding:28px 12px;
+    text-align:center;
+    box-shadow:0 8px 30px rgba(0,0,0,0.45);
+  }
+  header h1{margin:0; font-size:36px; color:#d9cfff; letter-spacing:0.5px}
+  header p{margin:6px 0 0; color:#c6b6ff; font-size:14px}
+
+  .section-title{
+    margin-top:18px;
+    text-align:center;
+    font-size:22px;
+    color:#e6daff;
+    font-weight:600;
+  }
+
+  .wrap{max-width:1100px; margin:28px auto; padding:28px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,0.55);}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:18px;
+    margin-top:20px;
+  }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));
+    border-radius:14px;
+    padding:30px 24px;
+    box-shadow: 0 8px 24px rgba(13,9,29,0.45);
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .card h3{margin:0 0 8px; color:#efe8ff}
+  .card p{margin:0 0 18px; color:#cfc6ee}
+
+  .btn{
+    display:inline-block;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    color:#12002b;
+    padding:10px 18px;
+    border-radius:12px;
+    font-weight:700;
+    text-decoration:none;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 10px 26px rgba(91,43,224,0.12);
+  }
+  .btn:hover{transform:translateY(-3px)}
+
+  /* Tool panel */
+  .tool-panel{
+    display:none;
+    margin-top:24px;
+    padding:22px;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));
+    border:1px solid rgba(255,255,255,0.03);
+    box-shadow: 0 12px 36px rgba(6,3,20,0.45);
+  }
+
+  .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  label{display:block; color:#e8dcff; margin:10px 0 6px; font-weight:600}
+  input[type="number"], select{
+    padding:10px 12px; border-radius:10px; border:none; outline:none;
+    background: rgba(255,255,255,0.04); color:var(--muted); width:220px;
+  }
+  .output{margin-top:12px; color:#f4eaff; font-weight:700; white-space:pre-wrap}
+
+  .back {
+    margin-top:18px; display:inline-block; background:transparent;
+    color:var(--muted); border:1px solid rgba(255,255,255,0.06);
+    padding:10px 14px; border-radius:10px; cursor:pointer;
+  }
+  .back:hover{background:rgba(255,255,255,0.02)}
+
+  footer{margin-top:36px; text-align:center; color:#d8cfff; padding:18px 6px;}
+  @media (max-width:880px){
+    .grid{grid-template-columns:1fr}
+    .wrap{padding:18px}
+    input[type="number"], select{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ComputeHub</h1>
+  <p>by Jireh Chris Mangana — INTECH 1B</p>
+</header>
+
+<div class="section-title">Tools</div>
+
+<div class="wrap" id="home">
+  <div class="grid">
+    <div class="card">
+      <h3>Conversion</h3>
+      <p>Celsius ⇆ Fahrenheit, Meters ⇆ Feet</p>
+      <button class="btn" onclick="openTool('tool-conv')">Open</button>
+    </div>
+
+    <div class="card">
+      <h3>Income Tax Calculator</h3>
+      <p>Compute tax and net income with currency option</p>
+      <button class="btn" onclick="openTool('tool-tax')">Open</button>
+    </div>
+
+    <div class="card">
+      <h3>Factorial, Sum, and Average</h3>
+      <p>Loop-based calculations</p>
+      <button class="btn" onclick="openTool('tool-loops')">Open</button>
+    </div>
+
+    <div class="card">
+      <h3>Simple Payroll</h3>
+      <p>Gross, Tax (10%), Net — choose currency</p>
+      <button class="btn" onclick="openTool('tool-pay')">Open</button>
+    </div>
+  </div>
+</div>
+
+<!-- Conversion tool -->
+<div class="wrap tool-panel" id="tool-conv" aria-hidden="true">
+  <h2 style="margin:0 0 12px;color:#efe8ff">Conversion</h2>
+
+  <div style="display:flex;gap:20px;flex-wrap:wrap;">
+    <div style="min-width:260px">
+      <label for="convValue">Value</label>
+      <input id="convValue" type="number" placeholder="Enter number" />
+    </div>
+
+    <div style="min-width:260px">
+      <label for="convType">Operation</label>
+      <select id="convType">
+        <option value="CtoF">Celsius → Fahrenheit</option>
+        <option value="FtoC">Fahrenheit → Celsius</option>
+        <option value="MtoF">Meters → Feet</option>
+        <option value="FtoM">Feet → Meters</option>
+      </select>
+    </div>
+
+    <div style="align-self:flex-end">
+      <button class="btn" onclick="doConversion()">Convert</button>
+    </div>
+  </div>
+
+  <div class="output" id="convResult"></div>
+  <button class="back" onclick="goHome()">Back Home</button>
+</div>
+
+<!-- Tax tool -->
+<div class="wrap tool-panel" id="tool-tax" aria-hidden="true">
+  <h2 style="margin:0 0 12px;color:#efe8ff">Income Tax Calculator</h2>
+
+  <div class="row">
+    <div>
+      <label for="taxCurrency">Currency</label>
+      <select id="taxCurrency">
+        <option value="PHP">₱ PHP</option>
+        <option value="USD">$ USD</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="taxIncome">Enter Income</label>
+      <input id="taxIncome" type="number" placeholder="0.00" />
+    </div>
+
+    <div style="align-self:flex-end;">
+      <button class="btn" onclick="doTax()">Calculate</button>
+    </div>
+  </div>
+
+  <div class="output" id="taxOutput"></div>
+  <button class="back" onclick="goHome()">Back Home</button>
+</div>
+
+<!-- Loops tool -->
+<div class="wrap tool-panel" id="tool-loops" aria-hidden="true">
+  <h2 style="margin:0 0 12px;color:#efe8ff">Factorial, Sum & Average</h2>
+
+  <div class="row">
+    <div>
+      <label for="loopsN">Enter N (positive integer)</label>
+      <input id="loopsN" type="number" min="1" placeholder="e.g. 5" />
+    </div>
+
+    <div style="align-self:flex-end;">
+      <button class="btn" onclick="doLoops()">Compute</button>
+    </div>
+  </div>
+
+  <div class="output" id="loopsOutput"></div>
+  <button class="back" onclick="goHome()">Back Home</button>
+</div>
+
+<!-- Payroll tool -->
+<div class="wrap tool-panel" id="tool-pay" aria-hidden="true">
+  <h2 style="margin:0 0 12px;color:#efe8ff">Simple Payroll</h2>
+
+  <div class="row" style="margin-bottom:8px">
+    <div>
+      <label for="payCurrency">Currency</label>
+      <select id="payCurrency">
+        <option value="PHP">₱ PHP</option>
+        <option value="USD">$ USD</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="hoursWorked">Hours Worked</label>
+      <input id="hoursWorked" type="number" placeholder="Hours" />
+    </div>
+
+    <div>
+      <label for="hourlyRate">Hourly Rate</label>
+      <input id="hourlyRate" type="number" placeholder="Rate" />
+    </div>
+
+    <div style="align-self:flex-end">
+      <button class="btn" onclick="doPayroll()">Compute</button>
+    </div>
+  </div>
+
+  <div class="output" id="payOutput"></div>
+  <button class="back" onclick="goHome()">Back Home</button>
+</div>
+
+<footer>
+  © 2025 ComputeHub — Designed by Jireh Chris Mangana
+</footer>
+
+<script>
+  // Show a tool: hide home and all others
+  function openTool(id){
+    document.getElementById('home').style.display = 'none';
+    document.querySelectorAll('.tool-panel').forEach(p => p.style.display = 'none');
+    const el = document.getElementById(id);
+    if(el) el.style.display = 'block';
+    el.setAttribute('aria-hidden','false');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  // Back home
+  function goHome(){
+    document.querySelectorAll('.tool-panel').forEach(p => { p.style.display = 'none'; p.setAttribute('aria-hidden','true'); });
+    document.getElementById('home').style.display = 'block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // Conversion logic
+  function doConversion(){
+    const val = parseFloat(document.getElementById('convValue').value);
+    const type = document.getElementById('convType').value;
+    const out = document.getElementById('convResult');
+    if(isNaN(val)){ out.innerText = 'Please enter a number.'; return; }
+    let res='';
+    switch(type){
+      case 'CtoF': res = `${val} °C = ${((val*9/5)+32).toFixed(2)} °F`; break;
+      case 'FtoC': res = `${val} °F = ${(((val-32)*5)/9).toFixed(2)} °C`; break;
+      case 'MtoF': res = `${val} m = ${(val*3.28084).toFixed(2)} ft`; break;
+      case 'FtoM': res = `${val} ft = ${(val/3.28084).toFixed(2)} m`; break;
+    }
+    out.innerText = res;
+  }
+
+  // Tax logic (simple 10% tax example)
+  function doTax(){
+    const income = parseFloat(document.getElementById('taxIncome').value);
+    const currency = document.getElementById('taxCurrency').value;
+    const out = document.getElementById('taxOutput');
+    if(isNaN(income)){ out.innerText = 'Enter a numeric income.'; return; }
+    const tax = income * 0.10; // 10%
+    const net = income - tax;
+    const sym = currency === 'PHP' ? '₱' : '$';
+    out.innerText = `Gross: ${sym}${income.toFixed(2)}\nTax (10%): ${sym}${tax.toFixed(2)}\nNet Income: ${sym}${net.toFixed(2)}`;
+  }
+
+  // Loops logic: factorial, sum (do-while), average (for)
+  function doLoops(){
+    const n = parseInt(document.getElementById('loopsN').value,10);
+    const out = document.getElementById('loopsOutput');
+    if(isNaN(n) || n <= 0){ out.innerText = 'Enter a positive integer.'; return; }
+    // factorial (while)
+    let fact = 1, i = 1;
+    while(i <= n){ fact *= i; i++; }
+    // sum (do-while)
+    let sum = 0, j = 1;
+    if(n >= 1){
+      do{ sum += j; j++; } while(j <= n);
+    }
+    // average (for)
+    let total = 0;
+    for(let k=1;k<=n;k++) total += k;
+    const avg = total / n;
+    out.innerText = `Factorial: ${fact}\nSum: ${sum}\nAverage: ${avg.toFixed(2)}`;
+  }
+
+  // Payroll logic (simple 10% tax)
+  function doPayroll(){
+    const hours = parseFloat(document.getElementById('hoursWorked').value);
+    const rate = parseFloat(document.getElementById('hourlyRate').value);
+    const currency = document.getElementById('payCurrency').value;
+    const out = document.getElementById('payOutput');
+    if(isNaN(hours) || isNaN(rate)){ out.innerText = 'Enter valid hours and rate.'; return; }
+    const gross = hours * rate;
+    const tax = gross * 0.10;
+    const net = gross - tax;
+    const sym = currency === 'PHP' ? '₱' : '$';
+    out.innerText = `Hours: ${hours}\nRate: ${sym}${rate.toFixed(2)}\nGross: ${sym}${gross.toFixed(2)}\nTax (10%): ${sym}${tax.toFixed(2)}\nNet: ${sym}${net.toFixed(2)}`;
+  }
+</script>
+</body>
+</html>
